@@ -15,7 +15,7 @@ impl<'a> Reader<'a> {
     ///
     /// # Arguments
     /// * buf - The buffer to wrap
-    pub fn new(buf: &[u8]) -> Reader {
+    pub fn new(buf: &[u8]) -> Reader<'_> {
         Reader { buf, cursor: 0 }
     }
 
@@ -90,7 +90,7 @@ impl<'a> Reader<'a> {
     /// length was not available
     ///
     /// `length` The length of the slice to take
-    pub fn slice(&mut self, length: usize) -> Option<Reader> {
+    pub fn slice(&mut self, length: usize) -> Option<Reader<'_>> {
         self.take(length).map(Reader::new)
     }
 }

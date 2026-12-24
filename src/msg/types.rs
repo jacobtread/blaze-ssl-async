@@ -150,7 +150,7 @@ impl SSLRandom {
     /// Creates a new SSL random using [SysRng]
     pub fn random() -> Result<Self, getrandom::Error> {
         let mut this = Self(Default::default());
-        SysRng.try_fill_bytes(&mut this.0);
+        SysRng.try_fill_bytes(&mut this.0)?;
         Ok(this)
     }
 }

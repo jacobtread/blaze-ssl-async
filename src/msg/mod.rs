@@ -108,7 +108,7 @@ pub(crate) struct AlertError {
 
 impl From<AlertError> for std::io::Error {
     fn from(value: AlertError) -> Self {
-        std::io::Error::new(std::io::ErrorKind::Other, value)
+        std::io::Error::other(value)
     }
 }
 

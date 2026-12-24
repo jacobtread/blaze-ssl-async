@@ -1,9 +1,9 @@
 use super::{
+    Message,
     codec::*,
     handshake::{HandshakeHeader, HandshakeMessage},
-    Message,
 };
-use std::{io::ErrorKind, mem::swap};
+use std::mem::swap;
 
 /// Structure for joining handshake packets that are spread out across
 /// multiple SSLMessages
@@ -37,10 +37,7 @@ impl HandshakeJoiner {
 
         // Ensure the payload is within the max size
         if length > Self::MAX_HANDSHAKE_SIZE {
-            return Some(Err(std::io::Error::new(
-                ErrorKind::Other,
-                "Message payload too large",
-            )));
+            return Some(Err(std::io::Error::other("Message payload too large")));
         }
 
         // Buffer isn't large enough
