@@ -9,7 +9,7 @@ repository = "https://github.com/jacobtread/blaze-ssl-async"
 readme = "README.md"
 keywords = ["EA", "ssl", "sslv3", "async"]
 categories = ["network-programming", "parser-implementations"]
-rust-version = "1.87"
+rust-version = "1.88.0"
 
 [features]
 default = ["blaze-cert"]
