@@ -9,6 +9,6 @@ pub mod listener;
 pub mod stream;
 
 // Export server related modules
-pub use listener::{BlazeAccept, BlazeListener, BlazeServerContext, Certificate, RsaPrivateKey};
+pub use listener::{BlazeAccept, BlazeListener, BlazeServerContext, Certificate, PrivateKey};
 // Export stream
 pub use stream::BlazeStream;

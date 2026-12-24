@@ -95,8 +95,8 @@ impl<'a> Handshaking<'a> {
 
     /// Creates the state for a handshake from the client
     /// perspective
-    pub fn create_client(stream: &'a mut BlazeStream) -> Handshaking<'a> {
-        let client_random: SSLRandom = SSLRandom::random();
+    pub fn create_client(stream: &'a mut BlazeStream) -> std::io::Result<Handshaking<'a>> {
+        let client_random: SSLRandom = SSLRandom::random().map_err(std::io::Error::other)?;
 
         let mut state = Self {
             stream,
@@ -119,7 +119,7 @@ impl<'a> Handshaking<'a> {
             },
         ));
 
-        state
+        Ok(state)
     }
 
     /// Handles an incoming message and passing the message

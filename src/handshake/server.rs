@@ -38,7 +38,8 @@ impl MessageHandler for ExpectClientHello {
         let client_hello: ClientHello = message.expect_type(HandshakeType::ClientHello)?;
 
         let client_random: SSLRandom = client_hello.random;
-        let server_random: SSLRandom = SSLRandom::random();
+        let server_random: SSLRandom = SSLRandom::random()
+            .map_err(|_| AlertError::fatal(AlertDescription::IllegalParameter))?;
 
         // Write the server hello message
         state.write_handshake(HandshakeMessage::new(

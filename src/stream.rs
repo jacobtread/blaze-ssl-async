@@ -80,8 +80,10 @@ impl BlazeStream {
         let stream = TcpStream::connect(addr).await?;
         let mut stream = Self::new(stream);
 
+        let handshake = Handshaking::create_client(&mut stream)?;
+
         // Complete the client handshake
-        if let Err(err) = Handshaking::create_client(&mut stream).await {
+        if let Err(err) = handshake.await {
             // Ensure the stream is correctly flushed and shutdown on error
             _ = stream.shutdown().await;
             return Err(err);

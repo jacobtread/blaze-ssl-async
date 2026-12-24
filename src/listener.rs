@@ -32,7 +32,7 @@
 
 pub use super::msg::types::Certificate;
 use crate::stream::BlazeStream;
-pub use rsa::{pkcs8::DecodePrivateKey, RsaPrivateKey};
+pub use rsa::{pkcs8::DecodePrivateKey, PrivateKey};
 use std::{
     net::SocketAddr,
     sync::Arc,
@@ -53,7 +53,7 @@ pub struct BlazeListener {
 /// key and certificate chain
 pub struct BlazeServerContext {
     /// The server private key
-    pub private_key: RsaPrivateKey,
+    pub private_key: PrivateKey,
     /// Collection of server certificates, starting with the server
     /// certificate followed by any certificate authority certificates
     /// preceeding sequentually upward.
@@ -65,7 +65,7 @@ impl BlazeServerContext {
     /// `certificate chain`.
     ///
     /// Will panic if the provided `certificate_chain` is empty
-    pub fn new(private_key: RsaPrivateKey, certificate_chain: Vec<Certificate>) -> Self {
+    pub fn new(private_key: PrivateKey, certificate_chain: Vec<Certificate>) -> Self {
         assert!(
             !certificate_chain.is_empty(),
             "Empty server certificate chain"
@@ -85,7 +85,7 @@ impl BlazeServerContext {
 impl Default for BlazeServerContext {
     fn default() -> Self {
         // Load the included private key
-        let private_key = RsaPrivateKey::from_pkcs8_pem(include_str!("server.key"))
+        let private_key = PrivateKey::from_pkcs8_pem(include_str!("server.key"))
             .expect("Failed to load private key");
 
         // Load the included certificate chain
