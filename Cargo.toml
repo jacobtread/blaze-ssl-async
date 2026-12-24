@@ -1,7 +1,7 @@
 [package]
 name = "blaze-ssl-async"
 version = "0.5.0"
-edition = "2021"
+edition = "2024"
 description = "Legacy SSLv3 bare minimum implementation"
 license = "MIT"
 authors = ["Jacobtread <jacobtread@gmail.com>"]
