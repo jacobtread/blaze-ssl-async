@@ -4,19 +4,20 @@
 ![Cargo Version](https://img.shields.io/crates/v/blaze-ssl-async?style=for-the-badge)
 ![Cargo Downloads](https://img.shields.io/crates/d/blaze-ssl-async?style=for-the-badge)
 
-This is a *minimal* implementation of the SSLv3 protocol. It supports only the `TLS_RSA_WITH_RC4_128_SHA` and `TLS_RSA_WITH_RC4_128_MD5` ciphers. It does not implement all SSLv3 features
+This is a _minimal_ implementation of the SSLv3 protocol. It supports only the `TLS_RSA_WITH_RC4_128_SHA` and `TLS_RSA_WITH_RC4_128_MD5` ciphers. It does not implement all SSLv3 features
 
 This is used by [Pocket Relay](https://github.com/PocketRelay/) for locally handling game connections from Mass Effect 3 which use a home grown SSLv3 implementaton by EA and as such cannot use any other newer protocol.
 
 ## 📌 Important note
 
-This is *not* intended to be a secure SSL implementation. This is intended for legacy games and other software where it is not possible to use a more secure protocol.
+This is _not_ intended to be a secure SSL implementation. This is intended for legacy games and other software where it is not possible to use a more secure protocol.
 
 If you are looking for a security focus SSL implementation you should instead check out <https://github.com/rustls/rustls> or <https://github.com/sfackler/rust-native-tls>
 
 This implementation was designed specifically for [Pocket Relay](https://github.com/PocketRelay/) for use with Mass Effect 3.
 
 It does not support any of the following features:
+
 - Session resumption
 - Client certificate authentication
 - Server certificate verification (Trusts all server certificates)
@@ -29,7 +30,7 @@ It does not support any of the following features:
 Add dependency to your cargo dependencies
 
 ```toml
-blaze-ssl-async = "^0.3"
+blaze-ssl-async = "^0.5"
 ```
 
 ### Crate Features
@@ -39,7 +40,6 @@ The default features are `["blaze-cert"]`
 | Feature        | Description                                                                                                                              |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **blaze-cert** | Includes a built in default BlazeServerContext that uses a certificate built to bypass verification of older EA ProtoSSL implementations |
-
 
 ### Connecting to a server
 
@@ -84,13 +84,13 @@ use std::sync::Arc;
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    let context: Arc<BlazeServerContext> = Default::default(); 
+    let context: Arc<BlazeServerContext> = Default::default();
     // Bind a listener accepts the same address values as the tokio TcpListener
     let listener = BlazeListener::bind(("0.0.0.0", 42127), context).await?;
 
     // Accept new connections
     loop {
-        // Accept the initial TcpStream without SSL 
+        // Accept the initial TcpStream without SSL
         let accept = listener.accept().await?;
         tokio::spawn(async move {
             // Complete the SSL handshake process in a spawned task
