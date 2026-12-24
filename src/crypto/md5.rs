@@ -105,7 +105,7 @@ impl Md5 {
                 .wrapping_add(x)
         }
 
-        let [mut a, mut b, mut c, mut d] = state;
+        let &mut [mut a, mut b, mut c, mut d] = state;
 
         let mut data = [0u32; 16];
 

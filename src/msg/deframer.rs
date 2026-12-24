@@ -1,11 +1,11 @@
 use super::{
-    codec::{Codec, Reader},
     Message,
+    codec::{Codec, Reader},
 };
 use std::{
     collections::VecDeque,
     pin::Pin,
-    task::{ready, Context, Poll},
+    task::{Context, Poll, ready},
 };
 use tokio::io::{self, AsyncRead, ReadBuf};
 
@@ -64,7 +64,7 @@ impl MessageDeframer {
 
     /// Creates a reader over the filled portion of the buffer
     #[inline]
-    fn reader(&self) -> Reader {
+    fn reader(&self) -> Reader<'_> {
         Reader::new(&self.buffer[..self.used])
     }
 

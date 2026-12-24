@@ -28,7 +28,7 @@
 //!
 use super::{
     crypto::rc4::*,
-    msg::{codec::*, deframer::MessageDeframer, types::*, AlertError, Message},
+    msg::{AlertError, Message, codec::*, deframer::MessageDeframer, types::*},
 };
 use crate::{handshake::Handshaking, listener::BlazeServerContext};
 use std::{
@@ -36,7 +36,7 @@ use std::{
     io::{self, ErrorKind},
     pin::Pin,
     sync::Arc,
-    task::{ready, Context, Poll},
+    task::{Context, Poll, ready},
 };
 use tokio::{
     io::{AsyncRead, AsyncWrite, AsyncWriteExt, ReadBuf},
@@ -80,8 +80,10 @@ impl BlazeStream {
         let stream = TcpStream::connect(addr).await?;
         let mut stream = Self::new(stream);
 
+        let handshake = Handshaking::create_client(&mut stream)?;
+
         // Complete the client handshake
-        if let Err(err) = Handshaking::create_client(&mut stream).await {
+        if let Err(err) = handshake.await {
             // Ensure the stream is correctly flushed and shutdown on error
             _ = stream.shutdown().await;
             return Err(err);
@@ -158,10 +160,7 @@ impl BlazeStream {
                     // Write the error alert message
                     self.write_alert(AlertError::fatal(AlertDescription::HandshakeFailure));
 
-                    return Poll::Ready(Err(std::io::Error::new(
-                        ErrorKind::Other,
-                        "Unsupported SSL version",
-                    )));
+                    return Poll::Ready(Err(std::io::Error::other("Unsupported SSL version")));
                 }
 
                 // Decrypt message if encryption is enabled
@@ -188,7 +187,7 @@ impl BlazeStream {
         // Write the error alert message
         self.write_alert(AlertError::fatal(AlertDescription::BadRecordMac));
 
-        Err(std::io::Error::new(ErrorKind::Other, "Bad record mac"))
+        Err(std::io::Error::other("Bad record mac"))
     }
 
     /// Triggers a shutdown by sending a CloseNotify alert
@@ -339,7 +338,7 @@ impl BlazeStream {
                 self.stopped = true;
 
                 // On error ready 0 bytes
-                Poll::Ready(Err(io::Error::new(ErrorKind::Other, alert)))
+                Poll::Ready(Err(io::Error::other(alert)))
             }
 
             // Handle application data
@@ -353,8 +352,7 @@ impl BlazeStream {
             _ => {
                 self.write_alert(AlertError::fatal(AlertDescription::UnexpectedMessage));
 
-                Poll::Ready(Err(io::Error::new(
-                    ErrorKind::Other,
+                Poll::Ready(Err(io::Error::other(
                     "Expected application data but got something else",
                 )))
             }

@@ -1,8 +1,9 @@
 //! Module containing types that are used throughout the protocol
 use super::codec::*;
 use bytes::Bytes;
+use getrandom::SysRng;
 use num_enum::{FromPrimitive, IntoPrimitive};
-use rsa::rand_core::{OsRng, RngCore};
+use rsa::rand_core::TryRng;
 use std::fmt::Debug;
 
 /// Different types of SSLMessages
@@ -146,11 +147,11 @@ impl Codec for Certificate {
 pub struct SSLRandom(pub [u8; 32]);
 
 impl SSLRandom {
-    /// Creates a new SSL random using [OsRng]
-    pub fn random() -> Self {
+    /// Creates a new SSL random using [SysRng]
+    pub fn random() -> Result<Self, getrandom::Error> {
         let mut this = Self(Default::default());
-        OsRng.fill_bytes(&mut this.0);
-        this
+        SysRng.try_fill_bytes(&mut this.0)?;
+        Ok(this)
     }
 }
 

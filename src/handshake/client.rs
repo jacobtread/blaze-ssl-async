@@ -18,11 +18,8 @@ use crate::{
         AlertError, Message,
     },
 };
-use rsa::{
-    pkcs1::DecodeRsaPublicKey,
-    rand_core::{OsRng, RngCore},
-    Pkcs1v15Encrypt, RsaPublicKey,
-};
+use getrandom::SysRng;
+use rsa::{pkcs1::DecodeRsaPublicKey, rand_core::TryRng, Pkcs1v15Encrypt, PublicKey};
 use x509_cert::{der::Decode, Certificate as X509Certificate};
 
 pub(crate) struct ExpectServerHello {
@@ -95,22 +92,23 @@ impl MessageHandler for ExpectServerHelloDone {
     ) -> HandleResult {
         let _: ServerHelloDone = message.expect_type(HandshakeType::ServerHelloDone)?;
 
-        let mut rng = OsRng;
+        let mut rng = SysRng;
 
         // Generate the pre master secret
         let mut pm_secret = [0u8; 48];
         // SSLv3 protocol version as first 2 secret bytes
         pm_secret[0..2].copy_from_slice(&[3, 0]);
-        rng.fill_bytes(&mut pm_secret[2..]);
+        rng.try_fill_bytes(&mut pm_secret[2..])
+            .map_err(|_| AlertError::fatal(AlertDescription::IllegalParameter))?;
 
         // Parse the x509 certificate
         let x509 = X509Certificate::from_der(&self.certificate.0)
             .map_err(|_| AlertError::fatal(AlertDescription::IllegalParameter))?;
 
         // Create the public key from the certificate
-        let public_key = RsaPublicKey::from_pkcs1_der(
-            x509.tbs_certificate
-                .subject_public_key_info
+        let public_key = PublicKey::from_pkcs1_der(
+            x509.tbs_certificate()
+                .subject_public_key_info()
                 .subject_public_key
                 .raw_bytes(),
         )

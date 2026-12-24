@@ -259,6 +259,9 @@ fn generate_key_block(out: &mut [u8], key: &[u8], rand_1: &SSLRandom, rand_2: &S
     let mut i = 1; // Number of salt chars to include (Increased every round)
     let mut salt_byte = b'A'; // Byte value of the salt char
 
+    // The iterator version of this loop is much harder to read compared to this version
+    // so we ignore this lint
+    #[allow(clippy::explicit_counter_loop)]
     for chunk in out.chunks_mut(16) {
         // Feed salt bytes into hash
         for _ in 0..i {
